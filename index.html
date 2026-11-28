@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sound to Sensation: Ear Model</title>
+<style>
+:root{color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f1ec;--card:#fff;--line:#e2ded5;--tx:#1d2027;--mut:#6b7280;--acc:#c77700;--cell:#ece8df;--track:#e6e2d8;--eye:#fff;--pupil:#111;--wave:#c77700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e13;--card:#12161d;--line:#222936;--tx:#e8ebf0;--mut:#8a93a3;--acc:#f5a524;--cell:#1a1f28;--track:#232a36;--eye:#f2f2f2;--pupil:#111;--wave:#6db3ff}}
+:root[data-theme="dark"]{--bg:#0b0e13;--card:#12161d;--line:#222936;--tx:#e8ebf0;--mut:#8a93a3;--acc:#f5a524;--cell:#1a1f28;--track:#232a36;--eye:#f2f2f2;--pupil:#111;--wave:#6db3ff}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:18px}
+h1{margin:0;font-size:26px}h2{margin:0;font-size:17px}.sub{color:var(--mut);font-size:12px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{font:inherit;font-size:13px;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 13px;cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:#111;font-weight:600}
+button.tour{border-style:dashed;color:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:12px}
+.col{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.hd{display:flex;gap:8px;align-items:center;margin-bottom:8px}.num{width:20px;height:20px;border-radius:50%;border:1px solid var(--acc);color:var(--acc);font-size:11px;display:grid;place-items:center;flex:none}
+canvas{width:100%;display:block;border-radius:8px;background:var(--cell)}
+.big{font-size:42px;font-weight:700;color:var(--acc);line-height:1}.big small{font-size:14px;color:var(--mut);font-weight:400}
+.bar{height:8px;background:var(--track);border-radius:9px;position:relative;margin:6px 0 3px}.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:9px;width:0}
+.scale{display:flex;justify-content:space-between;font-size:10px;color:var(--mut)}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.bands{display:flex;gap:2px;height:78px;align-items:stretch}.bands b{flex:1;border-radius:3px;background:var(--cell)}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-top:9px}.row span:first-child{font-weight:600}.row .v{color:var(--acc);font-weight:700}
+.mk{position:absolute;top:-3px;width:3px;height:14px;background:var(--tx);border-radius:2px;left:0}
+.eyes{display:flex;gap:14px;justify-content:center;margin:6px 0;position:relative;padding-top:14px}
+.eye{width:46px;height:46px;border-radius:50%;background:var(--eye);border:1px solid var(--line);position:relative;overflow:hidden}
+.eye i{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--pupil);top:13px;left:13px}
+.brow{position:absolute;top:2px;width:40px;height:4px;border-radius:3px;background:var(--tx)}
+.bottom{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:12px}
+.notice b{color:var(--acc);font-size:11px;letter-spacing:.05em;margin-right:8px}
+.mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px}
+.mix label{font-size:12px;display:block}.mix input{width:100%}
+details{font-size:12px;color:var(--mut);margin-top:8px}details p{margin:4px 0}
+.sw{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px}
+#msg{color:var(--acc);font-size:12px;min-height:16px;margin-top:6px}
+.nl{display:flex;gap:2px;height:14px;margin-top:2px}.nl span{flex:1;min-width:0;font-size:9px;font-weight:700;text-align:center;color:var(--acc);white-space:nowrap;overflow:visible}
+.rec{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:12px}.st{display:flex;gap:10px;margin:10px 0;font-size:13px}.tx{color:var(--mut);font-size:12px}button:disabled{opacity:.5;cursor:default}select,input[type=number]{width:100%;font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px}
+@media(max-width:900px){.grid,.bottom,.rec{grid-template-columns:1fr}}
+</style></head><body>
+<header>
+ <div><h1>Sound to Sensation</h1><div class="sub">A simulated human ear: predicting what listeners hear</div></div>
+ <div class="btns"><button class="tour" id="tour">Auto tour</button><span class="sub">TRY A SOUND</span>
+ <button data-s="mic">Live mic</button><button data-s="whistle">Whistle</button><button data-s="hum">Hum</button><button data-s="noise">White noise</button><button id="stop">Stop</button><button id="mute">Mute speakers</button><button id="fileBtn" onclick="document.getElementById('file').click()">Audio file</button><input type="file" id="file" accept="audio/*" hidden></div>
+</header>
+<div class="grid">
+ <div class="col"><div class="card" style="flex:1">
+  <div class="hd"><span class="num">1</span><div><h2>Sound</h2><div class="sub">What goes into the ear</div></div></div>
+  <div class="sub">Air pressure at the eardrum</div><canvas id="wave" width="300" height="110"></canvas>
+  <div class="sub" style="margin-top:12px">Sound level</div>
+  <div class="big"><span id="db">0</span> <small>dB SPL</small></div>
+  <div class="bar"><i id="dbBar"></i></div><div class="scale"><span>0</span><span>60</span><span>120 dB</span></div>
+  <p class="note">This is <b>physics</b>: how strong the pressure wave is. The same number can feel very different to a listener.</p>
+ </div></div>
+ <div class="col">
+  <div class="card"><div class="hd"><span class="num">2</span><div><h2>Ear</h2><div class="sub">The cochlea sorts sound by pitch</div></div></div>
+   <div class="scale" style="font-size:11px;margin-bottom:4px"><span><b>High pitches</b> · base</span><span><b>Low pitches</b> · apex</span></div>
+   <div class="bands" id="bands"></div><div class="nl" id="nlRow"></div>
+   <div class="scale" style="margin-top:3px"><span>16k</span><span>4k</span><span>1k</span><span>250</span><span>125 Hz</span></div>
+   <p class="note">Each pitch makes a different spot on the membrane vibrate. Brighter means stronger vibration.</p></div>
+  <div class="card" style="flex:1"><div class="hd"><span class="num">3</span><div><h2>Nerve: the handoff</h2><div class="sub">What your brain actually receives</div></div></div>
+   <canvas id="nerve" width="400" height="192" style="image-rendering:pixelated"></canvas>
+   <div class="scale"><span>5 seconds ago</span><span>now</span></div>
+   <p class="note">Inner hair cells turn vibration into nerve signals. Nerves tire (adapt) when a sound is sustained, so steady tones fade slightly.</p></div>
+ </div>
+ <div class="col">
+  <div class="card"><div class="hd"><span class="num" style="background:var(--acc);color:#111">4</span><div><h2>Sensation</h2><div class="sub">Predicted: what a listener would report</div></div></div>
+   <div class="row"><span>Loudness</span><span class="v" id="vLoud">–</span></div><div class="bar"><i id="bLoud"></i></div><div class="scale"><span>quiet</span><span>sones</span><span>loud</span></div>
+   <div class="row"><span>Pitch</span><span class="v" id="vPitch">–</span></div><div class="bar"><i id="bPitch"></i></div><div class="scale"><span>low</span><span>note · Hz</span><span>high</span></div>
+   <div class="row"><span>Sharpness</span><span class="v" id="vSharp">–</span></div><div class="bar"><i id="bSharp"></i></div><div class="scale"><span>dull</span><span>acum</span><span>bright</span></div>
+   <div class="row"><span>Roughness</span><span class="v" id="vRough">–</span></div><div class="bar"><i id="bRough"></i></div><div class="scale"><span>smooth</span><span>asper</span><span>harsh</span></div><p class="note">The brain combines where the membrane vibrates and how the nerve fibres fire into these four impressions.</p></div>
+  <div class="card"><div class="hd"><div><h2>Direction</h2><div class="sub">Two mics, like two ears, find the talker</div></div></div>
+   <div class="eyes"><div class="brow" id="brL" style="left:calc(50% - 56px)"></div><div class="brow" id="brR" style="left:calc(50% + 6px)"></div>
+    <div class="eye"><i class="pup"></i></div><div class="eye"><i class="pup"></i></div></div>
+   <div class="big" style="font-size:24px;text-align:center" id="dir">–</div><div class="sub" style="text-align:center" id="dirSub">&nbsp;</div><p class="note" style="text-align:center">The brainstem compares the two ears to place the sound.</p></div>
+ </div>
+</div>
+<div class="rec">
+ <div class="card"><div class="hd"><div><h2>Record &amp; replay</h2><div class="sub">Record up to 30 seconds, then replay it through the ear</div></div></div>
+  <div class="btns"><button id="recBtn">● Record</button><button id="playBtn" disabled>▶ Play recording</button><span class="sub" id="rtime"></span></div>
+  <canvas id="contour" width="600" height="170" style="margin-top:10px"></canvas>
+  <div class="note" id="rnotes">Record a sound to see its notes over time.</div><div class="sub" id="rmsg" style="margin-top:4px"></div></div>
+ <div class="card"><div class="hd"><div><h2>Step by step</h2><div class="sub">What the ear is doing right now, with the note</div></div></div>
+  <ol id="steps" style="list-style:none;margin:0;padding:0">
+   <li class="st"><span class="num">1</span><div><b>Sound wave</b><div class="tx"></div></div></li>
+   <li class="st"><span class="num">2</span><div><b>Middle ear</b><div class="tx"></div></div></li>
+   <li class="st"><span class="num">3</span><div><b>Cochlea</b><div class="tx"></div></div></li>
+   <li class="st"><span class="num">4</span><div><b>Hair cells and nerve</b><div class="tx"></div></div></li>
+   <li class="st"><span class="num">5</span><div><b>Brain</b><div class="tx"></div></div></li>
+  </ol></div>
+</div>
+<div class="bottom">
+ <div class="card notice"><b>WHAT TO NOTICE</b><span id="notice">Tap a sound above to start. Live mic asks for permission.</span><div id="msg"></div></div>
+ <div class="card"><div class="sw"><label><input type="checkbox" id="hl"> Simulate hearing loss (high pitches fade)</label></div></div>
+</div>
+<div class="card" style="margin-top:12px"><h2>Stereo input: two mics on one interface (Scarlett)</h2>
+ <div class="sub" style="margin-bottom:8px">Plug the left mic into input 1 and the right mic into input 2, keep them 20 cm or more apart, and set both gain knobs the same. The page uses the two channels as the left and right ears.</div>
+ <div class="mix"><label>Audio input <select id="selL"></select></label><label><input type="checkbox" id="swap" style="width:auto"> Swap left and right</label><label>Spacing between mics (cm) <input type="number" id="spc" value="20" min="5" max="200"></label></div>
+ <div class="btns" style="margin-top:8px"><button id="findMics">1. Find inputs</button><button id="useTwo">2. Use this input</button><button id="calBtn">3. Calibrate</button></div>
+ <div class="mix" style="margin-top:10px"><div><div class="sub">Input 1 (left mic) <span id="mtLt"></span></div><div class="bar"><i id="mtL"></i></div></div><div><div class="sub">Input 2 (right mic) <span id="mtRt"></span></div><div class="bar"><i id="mtR"></i></div></div></div>
+ <div class="sub" id="tmsg" style="margin-top:6px"></div>
+ <details><summary>How does this work?</summary><p>Both mics share one clock inside the interface, so no timing fix is needed. Calibrate once (clap exactly halfway between the mics) to even out the two inputs. A sound closer to one mic arrives sooner and louder there, and the eyes look that way.</p><p>Tap the left mic: the Input 1 meter should jump. If it is the other way round, tick Swap left and right.</p></details></div>
+<div class="card" style="margin-top:12px"><h2>Mixer</h2>
+ <div class="sub" style="margin-bottom:8px">Each slider sets how loud one source is before it enters the ear model. Blend them to see how the panels react.</div>
+ <div class="mix">
+  <label>Whistle (pure tone) <input type="range" id="mWhistle" min="0" max="1" step=".01" value="0"></label>
+  <label>Hum (low buzzy tone) <input type="range" id="mHum" min="0" max="1" step=".01" value="0"></label>
+  <label>White noise (all pitches) <input type="range" id="mNoise" min="0" max="1" step=".01" value="0"></label>
+  <label>Microphone <input type="range" id="mMic" min="0" max="1" step=".01" value="0"></label>
+  <label>Source direction (built-in sounds) <input type="range" id="mAz" min="-90" max="90" step="1" value="-50"></label>
+  <label>Speaker volume (never plays mic) <input type="range" id="mMaster" min="0" max="1" step=".01" value=".3"></label>
+ </div>
+ <details><summary>What do the mixers do?</summary>
+  <p><b>Level sliders</b> are volume knobs for each source. They go before the ear, so they change dB SPL and everything after it.</p>
+  <p><b>Source direction</b> delays the sound to one ear by up to about 0.6 ms (and makes it slightly quieter there), as a real head would. Your direction panel then measures that delay by cross-correlating the two ears.</p>
+  <p><b>Speaker volume</b> only controls what you hear from your own speakers. The mic is never played back, to avoid feedback.</p>
+  <p><b>Live mic direction</b> only works if your mic is truly stereo; a mono mic reads as straight ahead.</p></details>
+</div>
+<script>
+const $=id=>document.getElementById(id), NB=32, FMIN=125, FMAX=16000, COLS=50;
+let ctx,A={},mixV={whistle:0,hum:0,noise:0,mic:0},mic=null,micStereo=false,tourOn=false,tourT=0,tourI=0,sel='';
+let D=.2,balL=1,balR=1;const S={db:0,az:0,itd:0,loud:0,pitch:null,sharp:0,rough:0,pw:0,sig:false};
+const fc=[...Array(NB)].map((_,b)=>FMIN*Math.pow(FMAX/FMIN,(b+.5)/NB));
+const aW=f=>{const f2=f*f,r=12194**2*f2*f2/((f2+20.6**2)*Math.sqrt((f2+107.7**2)*(f2+737.9**2))*(f2+12194**2));return 20*Math.log10(r)+2};
+const AW=fc.map(aW), bark=fc.map(f=>13*Math.atan(.00076*f)+3.5*Math.atan((f/7500)**2));
+const adapt=new Float32Array(NB), hist=[...Array(COLS)].map(()=>new Float32Array(NB));
+const bandsEl=$('bands'); for(let i=0;i<NB;i++)bandsEl.appendChild(document.createElement('b'));
+const bandEls=[...bandsEl.children];
+const heat=v=>v<.04?getComputedStyle(document.documentElement).getPropertyValue('--cell'):`hsl(${24+v*26} 92% ${14+v*56}%)`;
+function setMix(k,v){mixV[k]=v;const id={whistle:'mWhistle',hum:'mHum',noise:'mNoise',mic:'mMic'}[k];$(id).value=v;applyMix()}
+function init(){
+ if(ctx)return; ctx=new (window.AudioContext||window.webkitAudioContext)(); const sr=ctx.sampleRate;
+ const w=ctx.createOscillator();w.frequency.value=1800;const vib=ctx.createOscillator();vib.frequency.value=5;const vg=ctx.createGain();vg.gain.value=25;vib.connect(vg).connect(w.frequency);
+ const h=ctx.createOscillator();h.type='sawtooth';h.frequency.value=147;const hf=ctx.createBiquadFilter();hf.type='lowpass';hf.frequency.value=900;h.connect(hf);
+ const nb=ctx.createBuffer(1,sr*2,sr),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=ctx.createBufferSource();n.buffer=nb;n.loop=true;
+ A.gW=ctx.createGain();A.gH=ctx.createGain();A.gN=ctx.createGain();A.gM=ctx.createGain();
+ w.connect(A.gW);hf.connect(A.gH);n.connect(A.gN);
+ A.bus=ctx.createGain();[A.gW,A.gH,A.gN].forEach(g=>g.connect(A.bus));
+ A.out=ctx.createGain();A.bus.connect(A.out).connect(ctx.destination);
+ A.dL=ctx.createDelay(.01);A.dR=ctx.createDelay(.01);A.hL=ctx.createGain();A.hR=ctx.createGain();
+ A.bus.connect(A.dL).connect(A.hL);A.bus.connect(A.dR).connect(A.hR);
+ const mg=ctx.createChannelMerger(2);A.hL.connect(mg,0,0);A.hR.connect(mg,0,1);
+ A.micL=ctx.createGain();A.micR=ctx.createGain();A.cdL=ctx.createDelay(.25);A.cdR=ctx.createDelay(.25);A.micL.connect(A.cdL).connect(mg,0,0);A.micR.connect(A.cdR).connect(mg,0,1);
+ A.mg=mg;A.pL=ctx.createGain();A.pR=ctx.createGain();A.pL.connect(mg,0,0);A.pR.connect(mg,0,1);A.pg=ctx.createGain();A.pg.connect(ctx.destination);
+ const sp=ctx.createChannelSplitter(2);mg.connect(sp);
+ A.aL=ctx.createAnalyser();A.aR=ctx.createAnalyser();A.aL.fftSize=A.aR.fftSize=2048;sp.connect(A.aL,0);sp.connect(A.aR,1);
+ const mono=ctx.createGain();mono.channelCount=1;mono.channelCountMode='explicit';mg.connect(mono);
+ A.aM=ctx.createAnalyser();A.aM.fftSize=8192;A.aM.smoothingTimeConstant=.6;mono.connect(A.aM);
+ [w,vib,h,n].forEach(o=>o.start()); A.sr=sr;A.bw=sr/8192;
+ A.fd=new Float32Array(A.aM.frequencyBinCount);A.tM=new Float32Array(8192);A.tL=new Float32Array(2048);A.tR=new Float32Array(2048);
+ applyMix(); ctx.resume();
+}
+function applyMix(){
+ if(!ctx)return; const t=ctx.currentTime;
+ A.gW.gain.setTargetAtTime(mixV.whistle*.3,t,.03);A.gH.gain.setTargetAtTime(mixV.hum*.3,t,.03);A.gN.gain.setTargetAtTime(mixV.noise*.15,t,.03);
+ A.micL.gain.setTargetAtTime(mixV.mic*3*balL,t,.03);A.micR.gain.setTargetAtTime(mixV.mic*3*balR,t,.03);
+ A.out.gain.setTargetAtTime(muted?0:+$('mMaster').value,t,.03);A.pg.gain.setTargetAtTime(muted?0:+$('mMaster').value*2,t,.03); setAz(+$('mAz').value);
+}
+function setAz(deg){ // negative = left
+ if(!ctx)return;const s=Math.sin(deg*Math.PI/180),itd=D/343*Math.abs(s),t=ctx.currentTime;
+ A.dL.delayTime.setTargetAtTime(deg>0?itd:0,t,.02);A.dR.delayTime.setTargetAtTime(deg<0?itd:0,t,.02);
+ A.hL.gain.setTargetAtTime(deg>0?1-.3*Math.abs(s):1,t,.02);A.hR.gain.setTargetAtTime(deg<0?1-.3*Math.abs(s):1,t,.02);
+}
+async function startMic(){
+ init();
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Object.assign(new Error('no mediaDevices'),{name:'NoMediaDevices'});
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:2}})}catch(e1){if(e1.name==='NotAllowedError'||e1.name==='SecurityError')throw e1;st=await navigator.mediaDevices.getUserMedia({audio:true})}
+  if(mic)mic.disconnect();if(A.mR){A.mR.disconnect();A.mR=null}(A.tk||[]).forEach(t=>t.stop());A.tk=[];A.cdL.delayTime.value=0;A.cdR.delayTime.value=0;balL=1;balR=1;mic=ctx.createMediaStreamSource(st);
+  micStereo=(st.getAudioTracks()[0].getSettings().channelCount||1)>1;
+  const sp=ctx.createChannelSplitter(2);mic.connect(sp);sp.connect(A.micL,0);sp.connect(A.micR,micStereo?1:0);
+  $('msg').textContent=micStereo?'Stereo mic detected: direction is measured for real.':'Mono mic: direction will read straight ahead.';
+  return true;
+ }catch(e){const n=e.name;$('msg').textContent=(n==='NotAllowedError'||n==='SecurityError'||n==='NoMediaDevices')?'The browser blocked the microphone ('+n+'). This usually means the page is embedded and not allowed to use the mic, or permission was denied. Check the lock icon in the address bar, or open the page in its own tab. You can also use the Audio file button to test with a recording.':n==='NotFoundError'?'No microphone was found on this device.':'Mic error: '+n+' '+(e.message||'')+'. Try the Audio file button instead.';return false}
+}
+async function pick(s){
+ sel=s;tourOn=false;$('tour').classList.remove('on');preset(s);
+}
+async function preset(s){if(playSrc)stopPlay();
+ init();ctx.resume();document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+ for(const k in mixV)mixV[k]=0;
+ if(s==='mic'){ if(!mic&&!(await autoScarlett())&&!(await startMic())){return} mixV.mic=1 } else {mixV[s]=s==='noise'?.6:.7}
+ for(const [k,id] of [['whistle','mWhistle'],['hum','mHum'],['noise','mNoise'],['mic','mMic']])$(id).value=mixV[k];
+ applyMix();
+}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pick(b.dataset.s));
+$('tour').onclick=()=>{tourOn=!tourOn;$('tour').classList.toggle('on',tourOn);if(tourOn){tourI=0;tourT=0;document.querySelectorAll('[data-s]').forEach(b=>b.classList.remove('on'));preset(['hum','whistle','noise'][0])}};
+for(const [id,k] of [['mWhistle','whistle'],['mHum','hum'],['mNoise','noise'],['mMic','mic']])$(id).oninput=async e=>{init();if(k==='mic'&&!mic&&+e.target.value>0)await startMic();mixV[k]=+e.target.value;applyMix()};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;init();ctx.resume();
+ try{const buf=await ctx.decodeAudioData(await f.arrayBuffer());
+  if(A.fs){try{A.fs.stop()}catch(_){}}
+  const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;const sp=ctx.createChannelSplitter(2);s.connect(sp);sp.connect(A.micL,0);sp.connect(A.micR,buf.numberOfChannels>1?1:0);s.start();A.fs=s;
+  tourOn=false;$('tour').classList.remove('on');document.querySelectorAll('[data-s]').forEach(b=>b.classList.remove('on'));
+  for(const [k,id] of [['whistle','mWhistle'],['hum','mHum'],['noise','mNoise']]){mixV[k]=0;$(id).value=0}mixV.mic=1;$('mMic').value=1;applyMix();
+  $('msg').textContent='Analysing '+f.name+' (looping). It is not played out loud.';
+ }catch(err){$('msg').textContent='Could not read that audio file.'}};
+let muted=false;
+$('mute').onclick=()=>{muted=!muted;$('mute').classList.toggle('on',muted);$('mute').textContent=muted?'Speakers muted':'Mute speakers';applyMix()};
+$('stop').onclick=()=>{if(playSrc)stopPlay();tourOn=false;$('tour').classList.remove('on');document.querySelectorAll('[data-s]').forEach(b=>b.classList.remove('on'));for(const [k,id] of [['whistle','mWhistle'],['hum','mHum'],['noise','mNoise'],['mic','mMic']]){mixV[k]=0;$(id).value=0}applyMix()};
+$('mAz').oninput=e=>{init();setAz(+e.target.value)};$('mMaster').oninput=()=>{init();applyMix()};
+
+function pitchOf(b,sr){
+ const n=b.length,W=1024;let e=0;for(let i=0;i<W;i++)e+=b[i]*b[i];if(e<1e-8)return null;
+ const minL=Math.floor(sr/2500),maxL=Math.floor(sr/70),c=new Float32Array(maxL+2);let mx=0;
+ for(let l=minL;l<=maxL;l++){let s=0,e2=0;for(let i=0;i<W;i++){s+=b[i]*b[i+l];e2+=b[i+l]*b[i+l]}c[l]=s/Math.sqrt(e*e2+1e-20);if(c[l]>mx)mx=c[l]}
+ if(mx<.8)return null;
+ for(let l=minL+1;l<maxL;l++)if(c[l]>=.9*mx&&c[l]>=c[l-1]&&c[l]>=c[l+1]){const a=c[l-1],bb=c[l],cc=c[l+1],p=(a-cc)/(2*(a-2*bb+cc)||1);return sr/(l+p)}
+ return null;
+}
+const NOTE=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const noteName=f=>{const m=Math.round(69+12*Math.log2(f/440));return NOTE[(m%12+12)%12]+(Math.floor(m/12)-1)};
+let frame=0,lastCol=0,ema=(o,n,a=.2)=>o+(n-o)*a;
+function analyse(){
+ A.aM.getFloatTimeDomainData(A.tM);A.aM.getFloatFrequencyData(A.fd);A.aL.getFloatTimeDomainData(A.tL);A.aR.getFloatTimeDomainData(A.tR);
+ const t=A.tM.subarray(6144),n=t.length;let ss=0;for(let i=0;i<n;i++)ss+=t[i]*t[i];
+ const rms=Math.sqrt(ss/n),db=Math.max(0,Math.min(120,20*Math.log10(rms+1e-9)+100));
+ S.db=ema(S.db,db,.25);S.sig=db>25;
+ // band levels
+ let Pt=0;for(let k=1;k<A.fd.length;k++)Pt+=Math.pow(10,A.fd[k]/10);
+ const L=new Float32Array(NB),PK=new Int32Array(NB),hl=$('hl').checked;
+ for(let b=0;b<NB;b++){const f1=FMIN*Math.pow(FMAX/FMIN,b/NB),f2=FMIN*Math.pow(FMAX/FMIN,(b+1)/NB);
+  const k1=Math.round(f1/A.bw),k2=Math.max(k1+1,Math.round(f2/A.bw));let P=0,km=k1;for(let k=k1;k<k2;k++){P+=Math.pow(10,A.fd[k]/10);if(A.fd[k]>A.fd[km])km=k}PK[b]=km;
+  L[b]=db+10*Math.log10(P/(Pt+1e-20)+1e-12)-(hl&&fc[b]>1000?12.5*Math.log2(fc[b]/1000):0);if(!S.sig)L[b]=-20}
+ // strongest spots and their notes
+ S.peaks=[];S.broad=false;
+ if(S.sig){let mxL=-1e9;for(let b=0;b<NB;b++)mxL=Math.max(mxL,L[b]);let near=0;for(let b=0;b<NB;b++)if(L[b]>mxL-6)near++;S.broad=near>=12;
+  if(!S.broad){for(let b=0;b<NB;b++){const l=L[b];if(l>25&&l>=mxL-18&&(b===0||l>=L[b-1])&&(b===NB-1||l>=L[b+1])){const k=PK[b],a=A.fd[k-1],bb=A.fd[k],c=A.fd[k+1],p=.5*(a-c)/(a-2*bb+c||1);const hz=(k+Math.max(-.5,Math.min(.5,p)))*A.bw;S.peaks.push({b,hz,note:noteName(hz),l})}}
+  S.peaks.sort((x,y)=>y.l-x.l);S.peaks=S.peaks.slice(0,3)}}
+ // basilar membrane excitation (energy spreads to neighbours)
+ const ex=new Float32Array(NB),wk=[[-2,.1],[-1,.35],[0,1],[1,.35],[2,.1]];
+ for(let b=0;b<NB;b++){let p=0;for(const[j,w]of wk){const q=b+j;if(q>=0&&q<NB)p+=w*Math.pow(10,L[q]/10)}ex[b]=10*Math.log10(p+1e-12)}
+ // nerve firing with adaptation
+ const col=new Float32Array(NB);
+ for(let b=0;b<NB;b++){const x=Math.max(0,Math.min(1,(ex[b]-10)/70));col[b]=x*(1-.5*adapt[b]);adapt[b]+=(x-adapt[b])*.02}
+ S.col=col;const now=performance.now();if(now-lastCol>100){lastCol=now;hist.shift();hist.push(col)}
+ // sensation
+ if(S.sig){
+  let pa=0,N=0,Nz=0;for(let b=0;b<NB;b++){pa+=Math.pow(10,(L[b]+AW[b])/10);
+   const nn=Math.pow(Math.pow(10,L[b]/10)/1e6+1e-12,.23),g=bark[b]<16?1:.15*Math.exp(.171*bark[b]);N+=nn;Nz+=nn*g*bark[b]}
+  const LA=10*Math.log10(pa+1e-12),sones=LA>=40?Math.pow(2,(LA-40)/10):Math.pow(Math.max(LA,0)/40,2.642);
+  S.loud=ema(S.loud,sones);S.sharp=ema(S.sharp,.11*Nz/N*1.2);
+  if(frame%3===0){S.pitch=hl&&false?null:pitchOf(A.tM.subarray(6144),A.sr);
+   const bl=256,env=[];for(let i=0;i+bl<=n;i+=bl){let m=0;for(let j=0;j<bl;j++)m=Math.max(m,Math.abs(t[i+j]));env.push(m)}
+   const mu=env.reduce((a,b)=>a+b)/env.length,sd=Math.sqrt(env.reduce((a,b)=>a+(b-mu)**2,0)/env.length);
+   S.rough=ema(S.rough,Math.min(1,1.5*sd/(mu+1e-9)),.3)}
+ }else{S.loud=ema(S.loud,0);S.pitch=null;S.sharp=ema(S.sharp,0);S.rough=ema(S.rough,0)}
+ // direction: cross-correlate L/R within +/-1 ms
+ if(S.sig&&frame%2===0){const mx=Math.ceil((D/343+.0003)*A.sr);let best=-1e9,bl=0;const r=[];
+  for(let l=-mx;l<=mx;l++){let s=0;for(let i=mx;i<2048-mx;i++)s+=A.tL[i]*A.tR[i+l];r.push(s);if(s>best){best=s;bl=l}}
+  let p=0;const i0=bl+mx;if(i0>0&&i0<r.length-1){const a=r[i0-1],b=r[i0],c=r[i0+1];p=(a-c)/(2*(a-2*b+c)||1)}
+  S.itd=ema(S.itd,(bl+p)/A.sr*1000,.2);
+ }
+ S.az=-Math.asin(Math.max(-1,Math.min(1,S.itd/1000*343/D)))*180/Math.PI;
+ {let el=0,er=0;for(let i=0;i<2048;i++){el+=A.tL[i]*A.tL[i];er+=A.tR[i]*A.tR[i]}
+  S.ild=ema(S.ild||0,S.sig?10*Math.log10((el+1e-12)/(er+1e-12)):0,.15);
+  const ai=Math.abs(S.ild);if(ai>6){const w=Math.min(1,(ai-6)/10);S.az=S.az*(1-w)+(-Math.sign(S.ild)*Math.min(90,ai*4))*w}}
+ S.ex=ex;
+}
+function draw(){
+ // wave
+ const c=$('wave'),g=c.getContext('2d'),W=c.width,H=c.height,css=getComputedStyle(document.documentElement);
+ g.clearRect(0,0,W,H);g.strokeStyle=css.getPropertyValue('--wave');g.lineWidth=1.5;g.beginPath();
+ const t=A.tM.subarray(6144,6144+960),amp=Math.max(.02,Math.max(...t.map(Math.abs)));
+ for(let i=0;i<t.length;i++){const x=i/t.length*W,y=H/2-(t[i]/amp)*(H/2-6)*Math.min(1,amp*8);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+ $('db').textContent=Math.round(S.db);$('dbBar').style.width=S.db/120*100+'%';
+ // ear
+ for(let b=0;b<NB;b++){const v=Math.max(0,Math.min(1,(S.ex[b]-10)/60)),el=bandEls[NB-1-b];el.style.background=heat(v)}
+ // nerve
+ const nc=$('nerve'),ng=nc.getContext('2d'),cw=nc.width/COLS,rh=nc.height/NB;
+ for(let x=0;x<COLS;x++)for(let b=0;b<NB;b++){ng.fillStyle=heat(hist[x][b]);ng.fillRect(x*cw,(NB-1-b)*rh,cw-1,rh-1)}
+ // sensation
+ const set=(k,txt,p)=>{$('v'+k).textContent=txt;$('b'+k).style.width=Math.max(0,Math.min(1,p))*100+'%'};
+ const sig=S.sig;
+ set('Loud',sig?S.loud.toFixed(1)+' sones':'–',sig?Math.log2(Math.max(S.loud,.25)/.25)/Math.log2(160):0);
+ set('Pitch',!sig?'–':S.pitch?noteName(S.pitch)+' · '+Math.round(S.pitch)+' Hz':'No clear pitch',S.pitch?Math.log(S.pitch/50)/Math.log(100):0);
+ set('Sharp',sig?S.sharp.toFixed(1)+' acum':'–',S.sharp/4);set('Rough',sig?S.rough.toFixed(2)+' asper':'–',S.rough);
+ // direction
+ const az=S.az,ab=Math.abs(az);
+ $('dir').textContent=!sig?'No sound':ab<4?'Straight ahead':Math.round(ab)+'° '+(az<0?'left':'right');
+ $('dirSub').textContent=sig&&ab>=4?`The ${az<0?'left':'right'} mic hears it ${Math.abs(S.itd).toFixed(2)} ms sooner`:'Both ears hear it together';
+ document.querySelectorAll('.pup').forEach(p=>{p.style.left=13+(sig?az/90*11:0)+'px'});
+ const tilt=sig?Math.min(10,S.loud/3):0;$('brL').style.transform=`rotate(${-tilt}deg)`;$('brR').style.transform=`rotate(${tilt}deg)`;
+ // notice
+ let m='Tap a sound above to start. Live mic asks for permission.';
+ if(sig){const hl=$('hl').checked;
+  if(hl)m='Hearing-loss mode: high pitches are turned down at the cochlea base. Compare the whistle with the hum, which barely changes.';
+  else if(!S.pitch&&S.sharp>1.5)m='The whole membrane lights up and no single place wins, so there is no clear pitch, and it feels louder and brighter.';
+  else if(S.pitch&&S.pitch<300)m=`Same dB as a high tone would feel quieter: the ear is less sensitive to low pitches, so ${Math.round(S.db)} dB SPL only feels like ${S.loud.toFixed(1)} sones.`;
+  else if(S.pitch)m='A pure high tone excites one tight spot on the membrane, giving a clear pitch and a bright, sharp feel.';
+  else m='Mixed sources: more than one place on the membrane is active, so the pitch is ambiguous.'}
+ $('notice').textContent=m;recDraw();
+}
+// ---- record & replay, notes, step by step ----
+let rc=null,recBuf=null,playSrc=null,playStart=0,frs=[];
+const stepEls=[...document.querySelectorAll('#steps .tx')],nlRow=$('nlRow');
+for(let i=0;i<NB;i++)nlRow.appendChild(document.createElement('span'));const nlEls=[...nlRow.children];
+function recInit(){if(A.sp)return;A.sp=ctx.createScriptProcessor(4096,2,2);A.mg.connect(A.sp);const z=ctx.createGain();z.gain.value=0;A.sp.connect(z).connect(ctx.destination);
+ A.sp.onaudioprocess=e=>{if(!rc)return;rc.L.push(new Float32Array(e.inputBuffer.getChannelData(0)));rc.R.push(new Float32Array(e.inputBuffer.getChannelData(1)));rc.n+=e.inputBuffer.length;if(rc.n>A.sr*30)stopRec()}}
+async function toggleRec(){
+ init();ctx.resume();if(rc){stopRec();return}if(playSrc)stopPlay();
+ if(!Object.values(mixV).some(v=>v>0)){if(!mic&&!(await startMic()))return;setMix('mic',1);document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==='mic'))}
+ recInit();rc={L:[],R:[],n:0};$('recBtn').textContent='■ Stop recording';$('recBtn').classList.add('on');$('rmsg').textContent='Recording… make a sound (max 30 s).'}
+function stopRec(){
+ if(!rc)return;const r=rc;rc=null;$('recBtn').textContent='● Record';$('recBtn').classList.remove('on');
+ const n=r.L.reduce((a,x)=>a+x.length,0);if(n<A.sr*.3){$('rmsg').textContent='That was too short. Try again.';return}
+ const b=ctx.createBuffer(2,n,A.sr);let o=0;for(let i=0;i<r.L.length;i++){b.getChannelData(0).set(r.L[i],o);b.getChannelData(1).set(r.R[i],o);o+=r.L[i].length}
+ recBuf=b;$('playBtn').disabled=false;$('rmsg').textContent='Saved '+(n/A.sr).toFixed(1)+' s. Finding the notes…';analyseRec()}
+function togglePlay(){
+ if(!recBuf||rc)return;if(playSrc){stopPlay();return}
+ init();ctx.resume();
+ for(const [k,id] of [['whistle','mWhistle'],['hum','mHum'],['noise','mNoise'],['mic','mMic']]){mixV[k]=0;$(id).value=0}
+ tourOn=false;$('tour').classList.remove('on');document.querySelectorAll('[data-s]').forEach(b=>b.classList.remove('on'));applyMix();
+ if(A.fs){try{A.fs.stop()}catch(_){}A.fs=null}
+ const s=ctx.createBufferSource();s.buffer=recBuf;const sp=ctx.createChannelSplitter(2);s.connect(sp);sp.connect(A.pL,0);sp.connect(A.pR,1);s.connect(A.pg);
+ s.onended=()=>{if(playSrc===s){playSrc=null;$('playBtn').textContent='▶ Play recording'}};
+ s.start();playSrc=s;playStart=ctx.currentTime;$('playBtn').textContent='■ Stop playback'}
+function stopPlay(){const s=playSrc;playSrc=null;try{s.stop()}catch(_){}$('playBtn').textContent='▶ Play recording'}
+function analyseRec(){
+ const a=recBuf.getChannelData(0),b=recBuf.getChannelData(1),d=new Float32Array(a.length),sr=A.sr,hop=Math.round(sr*.05);for(let i=0;i<d.length;i++)d[i]=(a[i]+b[i])/2;
+ frs=[];let i=0;(function step(){
+  for(let c=0;c<12&&i+2048<=d.length;c++,i+=hop){const w=d.subarray(i,i+2048);let ss=0;for(let j=0;j<2048;j++)ss+=w[j]*w[j];const db=20*Math.log10(Math.sqrt(ss/2048)+1e-9)+100;frs.push({t:i/sr,db,f:db>30?pitchOf(w,sr):null})}
+  if(i+2048<=d.length)setTimeout(step,0);else summarise()})()}
+function summarise(){
+ const runs=[];let cur=null,n=0;for(const f of frs){const nm=f.f?noteName(f.f):null;if(nm===cur)n++;else{if(cur&&n>=3)runs.push(cur);cur=nm;n=1}}if(cur&&n>=3)runs.push(cur);
+ $('rnotes').textContent=runs.length?'Notes heard: '+runs.slice(0,40).join(' → '):'No clear notes found. Try humming or singing a steady tone.';
+ $('rmsg').textContent='Ready. Press Play to watch each step in the ear.'}
+function drawContour(){
+ const c=$('contour'),g=c.getContext('2d'),W=c.width,H=c.height,css=getComputedStyle(document.documentElement);g.clearRect(0,0,W,H);
+ if(!recBuf||!frs.length){g.fillStyle=css.getPropertyValue('--mut');g.font='13px system-ui';g.fillText('Record a sound to see its notes over time.',12,H/2);return}
+ const dur=recBuf.duration,ms=frs.filter(f=>f.f).map(f=>69+12*Math.log2(f.f/440));
+ let lo=ms.length?Math.floor(Math.min(...ms))-2:48,hi=ms.length?Math.ceil(Math.max(...ms))+2:72;if(hi-lo<12)hi=lo+12;
+ const X=t=>40+t/dur*(W-50),Y=m=>H-14-(m-lo)/(hi-lo)*(H-28);g.font='10px system-ui';g.textBaseline='middle';
+ for(let m=lo;m<=hi;m++){const nm=NOTE[(m%12+12)%12];if(nm.length===1&&(hi-lo<=26||nm==='C')){g.strokeStyle=css.getPropertyValue('--line');g.beginPath();g.moveTo(34,Y(m));g.lineTo(W-6,Y(m));g.stroke();g.fillStyle=css.getPropertyValue('--mut');g.fillText(nm+(Math.floor(m/12)-1),2,Y(m))}}
+ g.fillStyle=css.getPropertyValue('--acc');for(const f of frs)if(f.f){g.beginPath();g.arc(X(f.t),Y(69+12*Math.log2(f.f/440)),2.5,0,7);g.fill()}
+ if(playSrc){const t=Math.min(dur,ctx.currentTime-playStart);g.strokeStyle=css.getPropertyValue('--tx');g.beginPath();g.moveTo(X(t),4);g.lineTo(X(t),H-4);g.stroke();$('rtime').textContent=t.toFixed(1)+' / '+dur.toFixed(1)+' s'}
+ else $('rtime').textContent=rc?'recording…':''}
+function showSteps(){
+ const T=stepEls,pk=S.peaks||[];
+ if(!ctx||!S.sig){T[0].textContent='Waiting for sound. Pick a sound, use the mic, or replay a recording.';for(let i=1;i<5;i++)T[i].textContent='…';return}
+ T[0].textContent=`A pressure wave reaches the eardrum at about ${Math.round(S.db)} dB SPL.`;
+ T[1].textContent='The eardrum shakes the hammer, anvil and stirrup, the three smallest bones in the body. They focus the push onto the cochlea’s oval window.';
+ if(S.broad||!pk.length)T[2].textContent='Many spots along the membrane vibrate at once, so no single note stands out.';
+ else{const p=pk[0],mm=Math.round((NB-1-p.b)/(NB-1)*35),rest=pk.slice(1).map(q=>q.note+' ('+Math.round(q.hz)+' Hz)').join(', ');
+  T[2].textContent=`The membrane vibrates most for ${p.note} (${Math.round(p.hz)} Hz), roughly ${mm} mm along from the base.`+(rest?` Also lit: ${rest}.`:'')}
+ const nf=Array.from(S.col||[]).filter(v=>v>.15).length;
+ T[3].textContent=`Hair cells at the lit spots bend and fire nerve signals: ${nf} of ${NB} regions are active.`+($('hl').checked?' With hearing loss the high-pitch regions at the base stay quiet.':'');
+ const pt=S.pitch?`a pitch of ${noteName(S.pitch)} (${Math.round(S.pitch)} Hz)`:'no clear pitch';
+ T[4].textContent=`The brain reports ${pt}, ${S.loud.toFixed(1)} sones loud, ${S.sharp<1?'dull':S.sharp<2?'medium-bright':'sharp'} and ${S.rough<.1?'smooth':S.rough<.25?'slightly rough':'rough'}.`}
+function recDraw(){meters();
+ const pk=S.peaks||[];for(let b=0;b<NB;b++)nlEls[NB-1-b].textContent='';for(const p of pk)nlEls[NB-1-p.b].textContent=p.note;
+ if(frame%6===0||frame===1)showSteps();drawContour()}
+$('recBtn').onclick=toggleRec;$('playBtn').onclick=togglePlay;
+// ---- two separate mics ----
+$('spc').oninput=()=>{D=Math.max(.05,Math.min(2,(+$('spc').value)/100||.2));if(ctx)setAz(+$('mAz').value)};
+async function findMicsOld(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('tmsg').textContent='This browser blocks microphones here. Open the page in its own tab.';return}
+ try{const t=await navigator.mediaDevices.getUserMedia({audio:true});t.getTracks().forEach(x=>x.stop())}catch(e){$('tmsg').textContent='Microphone permission is needed ('+e.name+').';return}
+ const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'),real=ds.filter(d=>d.deviceId!=='default'&&d.deviceId!=='communications'),list=real.length?real:ds;
+ [$('selL'),$('selR')].forEach((s,k)=>{s.innerHTML='';list.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone '+(i+1);s.appendChild(o)});if(list.length>1)s.selectedIndex=Math.min(k,list.length-1)});
+ $('tmsg').textContent=list.length<2?'Only one microphone found. Plug in a second one (USB or headset) and press Find mics again.':list.length+' microphones found. Choose which is left and which is right, then press Use both mics.'}
+async function startTwoMicsOld(){
+ init();ctx.resume();const a=$('selL').value,b=$('selR').value;
+ if(!a||!b||a===b){$('tmsg').textContent='Press Find mics, then choose two different microphones.';return}
+ try{
+  const get=id=>navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:id},echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
+  const sA=await get(a),sB=await get(b);
+  if(mic)mic.disconnect();if(A.mR)A.mR.disconnect();(A.tk||[]).forEach(t=>t.stop());A.tk=[...sA.getTracks(),...sB.getTracks()];
+  A.mL=ctx.createMediaStreamSource(sA);A.mR=ctx.createMediaStreamSource(sB);A.mL.connect(A.micL);A.mR.connect(A.micR);mic=A.mL;micStereo=true;
+  A.cdL.delayTime.value=0;A.cdR.delayTime.value=0;balL=1;balR=1;
+  await pick('mic');$('tmsg').textContent='Both mics are live (left mic = left ear). Now press Calibrate.';
+ }catch(e){$('tmsg').textContent='Could not open both mics ('+e.name+'). Some computers only allow one at a time; try different devices.'}}
+async function calibrate(){
+ if(!ctx||!mic){$('tmsg').textContent='Press Use both mics first.';return}
+ $('tmsg').textContent='Calibrating for 3 seconds: clap or say sss two or three times, exactly halfway between the mics.';
+ A.cdL.delayTime.value=0;A.cdR.delayTime.value=0;balL=1;balR=1;applyMix();
+ const cp=ctx.createScriptProcessor(4096,2,2);A.mg.connect(cp);const z=ctx.createGain();z.gain.value=0;cp.connect(z).connect(ctx.destination);
+ const Lc=[],Rc=[];cp.onaudioprocess=e=>{Lc.push(new Float32Array(e.inputBuffer.getChannelData(0)));Rc.push(new Float32Array(e.inputBuffer.getChannelData(1)))};
+ await new Promise(r=>setTimeout(r,3000));
+ cp.onaudioprocess=null;A.mg.disconnect(cp);z.disconnect();
+ const cat=a=>{const n=a.reduce((s,x)=>s+x.length,0),o=new Float32Array(n);let p=0;for(const x of a){o.set(x,p);p+=x.length}return o},l=cat(Lc),r=cat(Rc),sr=A.sr;
+ let pk=0,pv=0;for(let i=0;i<l.length;i++){const v=Math.abs(l[i])+Math.abs(r[i]);if(v>pv){pv=v;pk=i}}
+ if(pv<.03){$('tmsg').textContent='I did not hear a clear sound on both mics. Clap louder, closer, and try again.';return}
+ const W=4096,M=Math.round(sr*.12),s0=Math.max(M,Math.min(pk-W/2,l.length-W-M-1));
+ await new Promise(r=>setTimeout(r,20));
+ let best=-1e18,bl=0;for(let lag=-M;lag<=M;lag++){let s=0;for(let i=s0;i<s0+W;i++)s+=l[i]*r[i+lag];if(s>best){best=s;bl=lag}}
+ let eL=0,eR=0;for(let i=s0;i<s0+W;i++){eL+=l[i]*l[i];eR+=r[i]*r[i]}
+ const rl=Math.sqrt(eL),rr=Math.sqrt(eR);balL=rl>rr?rr/rl:1;balR=rr>rl?rl/rr:1;
+ if(bl>0){A.cdL.delayTime.value=bl/sr;A.cdR.delayTime.value=0}else{A.cdR.delayTime.value=-bl/sr;A.cdL.delayTime.value=0}
+ applyMix();
+ $('tmsg').textContent=`Calibrated. Removed a ${(Math.abs(bl)/sr*1000).toFixed(1)} ms timing gap (${bl>0?'right':'left'} mic was later) and matched the loudness. Now clap on your left or right to test.`}
+// ---- stereo interface (Scarlett): one device, two channels ----
+const mbuf=new Float32Array(2048);
+function dbfs(a){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*a[i];return 10*Math.log10(s/a.length+1e-12)}
+function meters(){
+ if(!A.mlL)return;
+ [[A.mlL,'mtL','mtLt'],[A.mlR,'mtR','mtRt']].forEach(([an,bar,txt])=>{an.getFloatTimeDomainData(mbuf);const d=Math.max(-60,dbfs(mbuf));$(bar).style.width=(d+60)/60*100+'%';$(txt).textContent=Math.round(d)+' dBFS'})}
+async function findMics(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('tmsg').textContent='This browser blocks microphones here. Open the page in its own tab.';return false}
+ try{const t=await navigator.mediaDevices.getUserMedia({audio:true});t.getTracks().forEach(x=>x.stop())}catch(e){$('tmsg').textContent='Microphone permission is needed ('+e.name+'). Allow it in the address bar and try again.';return false}
+ const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'),real=ds.filter(d=>d.deviceId!=='default'&&d.deviceId!=='communications'),list=real.length?real:ds,s=$('selL');
+ s.innerHTML='';list.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Input '+(i+1);s.appendChild(o)});
+ const f=[...s.options].findIndex(o=>/focusrite|scarlett/i.test(o.textContent));if(f>=0)s.selectedIndex=f;
+ $('tmsg').textContent=f>=0?'Found the Focusrite Scarlett and selected it. Press Use this input.':list.length+' input(s) found. Choose your interface, then press Use this input.';
+ return true}
+function routeStereo(){
+ const sp=A.stSp;if(!sp)return;const ch=A.stCh,sw=$('swap').checked;
+ try{sp.disconnect(A.micL)}catch(_){}try{sp.disconnect(A.micR)}catch(_){}
+ sp.connect(A.micL,ch>1&&sw?1:0);sp.connect(A.micR,ch>1?(sw?0:1):0)}
+async function startTwoMics(){
+ init();ctx.resume();const id=$('selL').value;
+ if(!id){$('tmsg').textContent='Press Find inputs first, then choose your interface.';return false}
+ const base={deviceId:{exact:id},echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+ try{
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{...base,channelCount:{exact:2}}})}catch(e1){st=await navigator.mediaDevices.getUserMedia({audio:base})}
+  const ch=st.getAudioTracks()[0].getSettings().channelCount||1;
+  if(mic)mic.disconnect();if(A.mR){A.mR.disconnect();A.mR=null}(A.tk||[]).forEach(t=>t.stop());A.tk=st.getTracks();
+  const src=ctx.createMediaStreamSource(st),sp=ctx.createChannelSplitter(2);src.connect(sp);
+  A.mlL=ctx.createAnalyser();A.mlR=ctx.createAnalyser();sp.connect(A.mlL,0);sp.connect(A.mlR,ch>1?1:0);
+  A.stSp=sp;A.stCh=ch;mic=src;micStereo=ch>1;A.cdL.delayTime.value=0;A.cdR.delayTime.value=0;balL=1;balR=1;routeStereo();
+  await pick('mic');
+  const fr=/focusrite|scarlett/i.test($('selL').selectedOptions[0].textContent);
+  $('tmsg').textContent=ch>1?(fr?'Stereo input on: input 1 is the left ear, input 2 is the right ear. Tap the left mic and check the Input 1 meter, then press Calibrate.':'This input has 2 channels, but a laptop mic usually gives two copies of one signal, so direction may stay straight ahead.'):'Only 1 channel arrived, so direction cannot work. Make sure the Scarlett itself is selected (not Default).';
+  return true;
+ }catch(e){$('tmsg').textContent='Could not open that input ('+e.name+').';return false}}
+async function autoScarlett(){
+ if(!(await findMics()))return false;
+ return /focusrite|scarlett/i.test(($('selL').selectedOptions[0]||{}).textContent||'')?await startTwoMics():false}
+$('swap').onchange=routeStereo;
+$('findMics').onclick=findMics;$('useTwo').onclick=startTwoMics;$('calBtn').onclick=calibrate;
+function loop(){
+ frame++;
+ if(tourOn&&ctx){tourT+=1/60;const seq=['hum','whistle','noise'];
+  if(tourT>5.5){tourT=0;tourI=(tourI+1)%3;preset(seq[tourI]);document.querySelectorAll('[data-s]').forEach(b=>b.classList.remove('on'))}
+  const az=60*Math.sin(tourT*1.1+tourI);$('mAz').value=az;setAz(az)}
+ if(ctx){analyse();draw()}else{S.ex=new Float32Array(NB).fill(-20);const e=new Float32Array(2048);A.tM=A.tM||new Float32Array(8192);if(frame===1)draw()}
+ requestAnimationFrame(loop);
+}
+A.tM=new Float32Array(8192);S.ex=new Float32Array(NB).fill(-20);
+loop();
+</script></body></html>
